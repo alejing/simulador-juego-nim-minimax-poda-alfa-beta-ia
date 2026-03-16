@@ -1,0 +1,104 @@
+.nim-tree-container {
+  overflow: auto; 
+  width: 100%;
+  height: 100%;
+  /* Removed backgrounds and borders as they are handled by parent container now */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.link-active {
+  stroke: #cbd5e1; /* Slate 300 */
+  transition: stroke 0.3s;
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.link-pruned {
+  stroke: var(--pruned-color);
+  stroke-dasharray: 4; 
+  opacity: 0.5;
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.node-group {
+  transition: transform 0.4s ease-out;
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.node-circle {
+  stroke-width: 0;
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.2));
+  transition: all 0.3s;
+}
+
+@keyframes pulse-eval {
+  0% { filter: drop-shadow(0 0 0px #eab308); }
+  50% { filter: drop-shadow(0 0 15px #eab308); }
+  100% { filter: drop-shadow(0 0 0px #eab308); }
+}
+
+.node-group.evaluating > .node-circle,
+.node-group.evaluating > .node-rect {
+  animation: pulse-eval 1.5s infinite;
+  stroke: #eab308;
+  stroke-width: 4;
+}
+
+/* Matching the image: MAX is blue circle, MIN is orange rounded-square, Leaf is green circle */
+.node-rect {
+  fill: var(--player-min-color);
+  rx: 6; /* rounded square */
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.2));
+}
+
+.node-circle.max {
+  fill: var(--player-max-color);
+}
+
+.node-circle.leaf {
+  fill: var(--leaf-color);
+}
+
+.node-circle.pruned, .node-rect.pruned {
+  fill: #e2e8f0; /* Slate 200 */
+  filter: none;
+  opacity: 0.6;
+}
+
+.node-state-text {
+  font-family: monospace;
+  font-size: 11px;
+  fill: white;
+  pointer-events: none;
+  font-weight: 700;
+}
+
+.node-circle.pruned + .node-state-text, .node-rect.pruned + .node-state-text {
+  fill: #94a3b8; 
+}
+
+.node-turn-label {
+  font-size: 9px;
+  fill: var(--text-primary);
+  font-weight: 800;
+}
+
+.node-value-text {
+  font-size: 11px;
+  fill: var(--text-primary);
+  font-weight: 800;
+}
+
+/* Pruning cutoff label on the link */
+.pruning-label {
+  font-size: 8px;
+  fill: var(--pruned-color);
+  font-style: italic;
+  font-weight: 600;
+}

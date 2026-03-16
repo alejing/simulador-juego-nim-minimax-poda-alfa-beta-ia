@@ -1,0 +1,37 @@
+/* Global Variables and Base Theme */
+:root {
+  --player-max-color: #3b82f6; /* Blue 500 */
+  --player-min-color: #f97316; /* Orange 500 */
+  --leaf-color: #22c55e;       /* Green 500 */
+  --pruned-color: #ef4444;     /* Red 500 */
+  
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;     /* Slate 50 */
+  --text-primary: #0f172a;     /* Slate 900 */
+  --text-secondary: #475569;   /* Slate 600 */
+  --border-color: #e2e8f0;     /* Slate 200 */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  /* Font and smooth rendering */
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  /* Prevents scrolling on the body so the flex columns handle it */
+  overflow: hidden; 
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
