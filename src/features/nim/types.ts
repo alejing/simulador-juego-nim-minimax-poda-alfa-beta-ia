@@ -29,4 +29,5 @@ export interface TreeNode {
   beta?: number;             // Beta temporal
   isPruned?: boolean;        // Si la poda de Alfa-Beta descartó explorar sus hijos (o a este mismo)
   isEvaluated?: boolean;     // True si la evaluación final ha terminado temporalmente
+  isOptimalMove?: boolean;   // True si este nodo forma parte del camino de la mejor jugada
 }

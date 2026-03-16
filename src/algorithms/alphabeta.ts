@@ -3,8 +3,17 @@ import { getWinner } from '../features/nim/nimLogic';
 import type { EvaluationStep, SimulationResult } from './minimax';
 
 /**
- * Función pura que calcula Minimax con Poda Alfa-Beta de manera recursiva.
- * Al mismo tiempo, genera el árbol modificado de resultados y la lista de pasos para animar.
+ * SIMULADOR DE ALFA-BETA - NÚCLEO ALGORÍTMICO
+ * ---------------------------------------------------------
+ * Algoritmo optimizado de búsqueda adversaria.
+ * Este archivo demuestra en tiempo real la "Poda" (Pruning) de ramas
+ * matemáticamente inútiles para ahorrar recursos.
+ * 
+ * Alfa (α): El mejor valor (el más alto) que MAX puede garantizar hasta el momento.
+ * Beta (β): El mejor valor (el más bajo) que MIN puede garantizar hasta el momento.
+ * Regla de Poda: Si Beta <= Alfa, el jugador actual no continuará explorando 
+ * porque su oponente tiene una opción mejor en otra rama previa y jamás 
+ * permitiría llegar a este escenario actual.
  */
 export const simulateAlphaBeta = (rootNode: TreeNode): SimulationResult => {
     // Clonación profunda del árbol de entrada para no mutar el referencial inicial UI
@@ -90,6 +99,11 @@ export const simulateAlphaBeta = (rootNode: TreeNode): SimulationResult => {
                     currentValue: bestValue
                 });
 
+                // ===============================================
+                // CONDICIÓN DE CORTE (PODA ALFA-BETA) PARA MAX
+                // ===============================================
+                // Si el valor Alfa subió tanto que superó o igualó al valor Beta garantizado
+                // MIN jamás dejará que maximicemos tanto, descartamos revisar el resto de los hijos.
                 if (localBeta <= localAlpha) {
                     prunedCount += (node.children.length - 1 - i);
                     // Marcar los hijos restantes como podados
@@ -119,6 +133,11 @@ export const simulateAlphaBeta = (rootNode: TreeNode): SimulationResult => {
                     currentValue: bestValue
                 });
 
+                // ===============================================
+                // CONDICIÓN DE CORTE (PODA ALFA-BETA) PARA MIN
+                // ===============================================
+                // Si el valor Beta bajó tanto que es menor o igual al Alfa garantizado,
+                // MAX jamás dejará que el juego llegue aquí. Cortamos (Podamos) la exploración restante.
                 if (localBeta <= localAlpha) {
                     prunedCount += (node.children.length - 1 - i);
                     // Marcar los hijos restantes como podados
@@ -144,8 +163,8 @@ export const simulateAlphaBeta = (rootNode: TreeNode): SimulationResult => {
             type: 'RESULT_COMPUTED',
             nodeId: node.id,
             explanation: `${isMaxNode ? 'MAX' : 'MIN'} terminó de evaluar hijos. Valor final seleccionado: ${bestValue}.`,
-            currentAlpha: alpha, // The alpha that was passed down here originally, though we could show local if we want
-            currentBeta: beta,
+            currentAlpha: localAlpha,
+            currentBeta: localBeta,
             currentValue: bestValue
         });
 

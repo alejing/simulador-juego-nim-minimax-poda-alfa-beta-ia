@@ -14,10 +14,23 @@
   animation: fade-in 0.4s ease-out forwards;
 }
 
+.dot-pruned {
+  background-color: var(--pruned-color);
+}
+
+.dot-optimal {
+  background-color: #f59e0b;
+}
+
 .link-pruned {
   stroke: var(--pruned-color);
   stroke-dasharray: 4; 
   opacity: 0.5;
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.link-optimal {
+  stroke: #f59e0b; /* Amber 500 */
   animation: fade-in 0.4s ease-out forwards;
 }
 
@@ -84,9 +97,26 @@
 }
 
 .node-turn-label {
-  font-size: 9px;
-  fill: var(--text-primary);
-  font-weight: 800;
+  font-size: 10px;
+  fill: #64748b;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.node-alpha-text {
+  font-size: 11px;
+  fill: #d97706; /* Amber 600 - para Alfa */
+  font-weight: 700;
+  pointer-events: none;
+  animation: fade-in 0.3s ease-in forwards;
+}
+
+.node-beta-text {
+  font-size: 11px;
+  fill: #0ea5e9; /* Light Blue 500 - para Beta */
+  font-weight: 700;
+  pointer-events: none;
+  animation: fade-in 0.3s ease-in forwards;
 }
 
 .node-value-text {

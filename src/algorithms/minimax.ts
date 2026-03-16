@@ -26,7 +26,21 @@ export interface SimulationResult {
 }
 
 /**
- * Función pura que cálcula Minimax de manera recursiva.
+ * SIMULADOR DE MINIMAX - NÚCLEO ALGORÍTMICO
+ * ---------------------------------------------------------
+ * Este archivo contiene la implementación pura del algoritmo Minimax clásico
+ * adaptado para propósitos didácticos. A diferencia de un evaluador estándar,
+ * esta función no solo devuelve el "mejor valor", sino que inyecta su progreso 
+ * en una variable reactiva (`steps`) paso a paso.
+ * 
+ * Conceptos clave para alumnos:
+ * 1. MAX busca maximizar el resultado (+1).
+ * 2. MIN busca minimizar el resultado (-1).
+ * 3. La recursividad viaja hasta abajo (hojas), evalúa, y sube (propaga).
+ */
+
+/**
+ * Función pura que calcula Minimax de manera recursiva.
  * Al mismo tiempo, genera el árbol modificado de resultados y la lista de pasos para animar.
  */
 export const simulateMinimax = (rootNode: TreeNode): SimulationResult => {
@@ -54,7 +68,7 @@ export const simulateMinimax = (rootNode: TreeNode): SimulationResult => {
     const solveMinimax = (node: TreeNode): number => {
         visitedCount++;
 
-        // PASO 1: Anunciar que estamos evaluando el nodo
+        // PASO 1: Anunciar que estamos evaluando el nodo actual
         const isMaxNode = node.state.playerTurn === 'MAX';
         steps.push({
             type: 'EVALUATING',
@@ -63,7 +77,11 @@ export const simulateMinimax = (rootNode: TreeNode): SimulationResult => {
             currentValue: node.value || null
         });
 
-        // Caso Base: Terminal
+        // ==========================================
+        // CASO BASE: Nodos Terminales (Hojas del Árbol)
+        // ==========================================
+        // Si el juego ha terminado en este punto, no hay más hijos que explorar.
+        // Calculamos directamente quién ganó y asignamos +1 si ganó MAX, o -1 si ganó MIN.
         if (node.isTerminal || node.children.length === 0) {
             const utility = getTerminalUtility(node);
             node.value = utility;
@@ -77,12 +95,20 @@ export const simulateMinimax = (rootNode: TreeNode): SimulationResult => {
             return utility;
         }
 
-        // Caso Recursivo: MAX / MIN
+        // ==========================================
+        // CASO RECURSIVO: Propagación hacia las hojas
+        // ==========================================
+        // Definimos el peor escenario inicial para iniciar las comparaciones:
+        // Si juega MAX, su peor escenario es -Infinito (para poder superarlo).
+        // Si juega MIN, su peor escenario es +Infinito (para poder bajarlo).
         let bestValue = isMaxNode ? -Infinity : Infinity;
 
+        // Iteramos sobre todos los universos paralelos (hijos) derivados de esta jugada
         for (const child of node.children) {
             const childValue = solveMinimax(child);
             
+            // Si es el turno de MAX, elige el camino con el valor más grande (+1)
+            // Si es el turno de MIN, elige el camino con el valor más pequeño (-1)
             if (isMaxNode) {
                 bestValue = Math.max(bestValue, childValue);
             } else {

@@ -67,14 +67,13 @@ export const NimTree: React.FC<NimTreeProps> = ({ data, width = 800, height = 60
               L ${link.target.x},${link.target.y}
             `;
             return (
-              <path
-                key={`link-${i}`}
-                d={pathData}
-                fill="none"
-                stroke="#cbd5e1"
-                strokeWidth={2}
-                className={link.target.data.isPruned ? 'link-pruned' : 'link-active'}
-              />
+                <path
+                  key={`link-${i}`}
+                  d={pathData}
+                  fill="none"
+                  strokeWidth={link.target.data.isOptimalMove ? 3 : 2}
+                  className={link.target.data.isPruned ? 'link-pruned' : link.target.data.isOptimalMove ? 'link-optimal' : 'link-active'}
+                />
             );
           })}
 
@@ -85,6 +84,7 @@ export const NimTree: React.FC<NimTreeProps> = ({ data, width = 800, height = 60
             const isLeaf = nodeData.isTerminal;
             const isPruned = nodeData.isPruned;
             const isEvaluating = nodeData.isEvaluating;
+            const isOptimal = nodeData.isOptimalMove;
             
             return (
               <g key={nodeData.id} transform={`translate(${x},${y})`} className={`node-group ${isEvaluating ? 'evaluating' : ''}`}>
@@ -100,7 +100,7 @@ export const NimTree: React.FC<NimTreeProps> = ({ data, width = 800, height = 60
                 {isMax || isLeaf ? (
                    <circle 
                      r={18} 
-                     className={`node-circle ${isPruned ? 'pruned' : isLeaf ? 'leaf' : 'max'}`} 
+                     className={`node-circle ${isPruned ? 'pruned' : isOptimal ? 'optimal' : isLeaf ? 'leaf' : 'max'}`} 
                    />
                 ) : (
                    <rect 
@@ -108,7 +108,7 @@ export const NimTree: React.FC<NimTreeProps> = ({ data, width = 800, height = 60
                      y={-18} 
                      width={36} 
                      height={36} 
-                     className={`node-rect ${isPruned ? 'pruned' : 'min'}`}
+                     className={`node-rect ${isPruned ? 'pruned' : isOptimal ? 'optimal' : 'min'}`}
                    />
                 )}
                 
@@ -136,10 +136,24 @@ export const NimTree: React.FC<NimTreeProps> = ({ data, width = 800, height = 60
                 {nodeData.value !== null && (
                   <text
                     className="node-value-text"
-                    y={32}
+                    y={34}
                     textAnchor="middle"
                   >
-                    {nodeData.value > 0 ? '+1' : nodeData.value < 0 ? '-1' : '0'}
+                    V={nodeData.value > 0 ? '+1' : nodeData.value < 0 ? '-1' : '0'}
+                  </text>
+                )}
+
+                {/* Texto: Valor Alfa (si existe y no es hoja) */}
+                {!isLeaf && nodeData.alpha !== undefined && (
+                  <text className="node-alpha-text" y={48} textAnchor="middle">
+                    α: {nodeData.alpha === -Infinity ? '-∞' : nodeData.alpha > 0 ? '+1' : nodeData.alpha < 0 ? '-1' : '0'}
+                  </text>
+                )}
+
+                {/* Texto: Valor Beta (si existe y no es hoja) */}
+                {!isLeaf && nodeData.beta !== undefined && (
+                  <text className="node-beta-text" y={60} textAnchor="middle">
+                    β: {nodeData.beta === Infinity ? '+∞' : nodeData.beta > 0 ? '+1' : nodeData.beta < 0 ? '-1' : '0'}
                   </text>
                 )}
               </g>

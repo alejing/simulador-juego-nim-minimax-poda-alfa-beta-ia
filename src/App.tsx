@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Info, AlertTriangle } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Info, AlertTriangle, Maximize2, Minimize2 } from 'lucide-react';
 import type { NimState, Player } from './features/nim/types';
 import { generateGameTree } from './algorithms/treeGenerator';
 import { simulateMinimax } from './algorithms/minimax';
@@ -19,6 +19,7 @@ function App() {
   // Simulation states
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showPanels, setShowPanels] = useState(true);
   const playSpeedMs = 500; // time between steps during auto-play
   
   // Parse and validate state
@@ -82,9 +83,13 @@ function App() {
         const lastStep = nodeSteps[nodeSteps.length - 1];
         node.value = lastStep.currentValue;
         node.isEvaluating = lastStep.type === 'EVALUATING';
+        node.alpha = lastStep.currentAlpha;
+        node.beta = lastStep.currentBeta;
       } else {
         node.value = null; // Blank if not reached yet
         node.isEvaluating = false;
+        node.alpha = undefined;
+        node.beta = undefined;
       }
       
       // If this node triggered a PRUNED step during the active replay, 
@@ -107,9 +112,29 @@ function App() {
       });
       
       node.children = visibleChildren;
+      node.children = visibleChildren;
     };
 
     applyNodeStep(tree, false);
+    
+    // Si la simulación está completa, marcamos el "camino óptimo"
+    if (currentStepIndex >= simulationData.steps.length - 1 && tree.value !== null) {
+      const markOptimal = (n: any) => {
+        n.isOptimalMove = true;
+        if (n.children && n.children.length > 0) {
+           const bestChild = n.children.find((c: any) => c.value === n.value && !c.isPruned);
+           if (bestChild) {
+             markOptimal(bestChild);
+           }
+        }
+      };
+      
+      const bestChild = tree.children.find((c: any) => c.value === tree.value && !c.isPruned);
+      if (bestChild) {
+        markOptimal(bestChild);
+      }
+    }
+
     return tree;
   }, [rawGameTree, simulationData, currentStepIndex]);
 
@@ -155,6 +180,34 @@ function App() {
     };
   }, [isPlaying, simulationData.steps.length]);
   
+  // Teclado (Keyboard Shortcuts)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Evitar que las teclas afecten cuando el usuario está escribiendo en el input
+      if (document.activeElement?.tagName === 'INPUT') return;
+
+      if (e.key === 'ArrowRight') {
+        advanceStep();
+      } else if (e.key === 'ArrowLeft') {
+        traverseBackwards();
+      } else if (e.key === ' ') {
+        e.preventDefault(); // Mute background scroll
+        toggleAutoPlay();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, currentStepIndex, simulationData.steps.length]); // Dependencies to ensure closures get latest state
+
+  const loadExample = () => {
+    setPilesInput('2, 2, 3');
+    setAlgorithm('Alpha-Beta');
+    setPlayerTurn('MAX');
+    setCurrentStepIndex(-1);
+    setIsPlaying(false);
+  };
+
   const currentStepInfo: EvaluationStep | null = 
       currentStepIndex >= 0 ? simulationData.steps[currentStepIndex] : null;
 
@@ -163,7 +216,7 @@ function App() {
       {/* HEADER */}
       <header className="top-header">
         <div className="header-left">
-          <h1>Simulador del Árbol de NIM</h1>
+          <h1>Simulador del Juego de NIM</h1>
           <p>Visualización de Minimax y Alfa-Beta</p>
         </div>
         <div className="header-right">
@@ -181,8 +234,16 @@ function App() {
               <option value="Alpha-Beta">Alpha-Beta</option>
             </select>
           </div>
+          <button 
+            className="btn-secondary" 
+            onClick={() => setShowPanels(!showPanels)}
+            title={showPanels ? "Ocultar Paneles" : "Mostrar Paneles"}
+            style={{ padding: '0.4rem 0.6rem', display: 'flex', alignItems: 'center' }}
+          >
+            {showPanels ? <Maximize2 size={16} /> : <Minimize2 size={16} />}
+          </button>
           <button className="btn-secondary" onClick={resetSimulation}>Reiniciar</button>
-          <button className="btn-primary">Cargar Ejemplo</button>
+          <button className="btn-primary" onClick={loadExample}>Cargar Ejemplo</button>
         </div>
       </header>
 
@@ -190,11 +251,12 @@ function App() {
       <main className="main-workspace">
         
         {/* LEFT SIDEBAR: Settings & Metrics */}
-        <aside className="sidebar-panel">
+        {showPanels && (
+          <aside className="sidebar-panel">
           
           <div className="sidebar-section">
             <h2 className="section-title">Estado Inicial</h2>
-            <label className="input-label">Pilas (sepas. por comas)</label>
+            <label className="input-label">Pilas (separadas por comas)</label>
             <input 
               type="text" 
               className="text-input" 
@@ -277,6 +339,7 @@ function App() {
           </div>
 
         </aside>
+        )}
 
         {/* CENTER PANEL: Tree Visualization */}
         <section className="tree-workspace">
@@ -291,11 +354,13 @@ function App() {
             <div className="legend-item"><div className="legend-dot dot-min"></div> MIN</div>
             <div className="legend-item"><div className="legend-dot dot-leaf"></div> Hoja</div>
             <div className="legend-item"><div className="legend-dot dot-pruned"></div> Podado</div>
+            <div className="legend-item"><div className="legend-dot dot-optimal"></div> Mejor Jugada</div>
           </div>
         </section>
 
         {/* RIGHT SIDEBAR: Explanation */}
-        <aside className="sidebar-panel right-panel">
+        {showPanels && (
+          <aside className="sidebar-panel right-panel">
           
           <div className="sidebar-section">
             <h2 className="section-title">Paso Actual</h2>
@@ -346,10 +411,11 @@ function App() {
           </div>
 
           <div className="footer-tip">
-            <Info size={14} /> Usa las flechas del teclado para navegar el árbol.
+            <Info size={14} style={{ flexShrink: 0 }} /> Usa las flechas [←] y [→] de tu teclado para avanzar/retroceder la simulación, o [Espacio] para pausar/reproducir.
           </div>
 
         </aside>
+        )}
 
       </main>
     </div>
